@@ -13,12 +13,12 @@
   <img src="https://img.shields.io/badge/license-MIT-25D366" alt="License: MIT" />
   <img src="https://img.shields.io/badge/Microsoft%20365%20Copilot-declarative%20agent-128C7E" alt="Microsoft 365 Copilot" />
   <img src="https://img.shields.io/badge/plugin%20manifest-v2.4%20RemoteMCPServer-24292f" alt="Plugin manifest v2.4" />
-  <img src="https://img.shields.io/badge/version-1.0.0-25D366" alt="Version" />
+  <img src="https://img.shields.io/badge/version-1.2.0-25D366" alt="Version" />
 </p>
 
 <p align="center">
   <a href="https://wapliss.com/">Website</a> ·
-  <a href="https://wapliss.com/en/whatsapp-mcp">Setup guide</a> ·
+  <a href="https://wapliss.com/whatsapp-mcp">Setup guide</a> ·
   <a href="#install">Install</a> ·
   <a href="#example-prompts">Examples</a> ·
   <a href="#faq">FAQ</a>
@@ -26,8 +26,8 @@
 
 
 <!-- SEO-2 guide -->
-> **📘 Step-by-step guide:** [WhatsApp MCP server (English)](https://wapliss.com/en/whatsapp-mcp?utm_source=github&utm_medium=readme&utm_campaign=wapliss-for-m365-copilot)  
-> **More:** [Pricing (free plan)](https://wapliss.com/pricing?utm_source=github&utm_medium=readme&utm_campaign=wapliss-for-m365-copilot) · [Security & privacy](https://wapliss.com/en/security?utm_source=github&utm_medium=readme&utm_campaign=wapliss-for-m365-copilot) · [All assistants](https://wapliss.com/en/whatsapp-mcp?utm_source=github&utm_medium=readme&utm_campaign=wapliss-for-m365-copilot)
+> **📘 Step-by-step guide:** [WhatsApp MCP server (English)](https://wapliss.com/whatsapp-mcp?utm_source=github&utm_medium=readme&utm_campaign=wapliss-for-m365-copilot)  
+> **More:** [Pricing (free plan)](https://wapliss.com/pricing?utm_source=github&utm_medium=readme&utm_campaign=wapliss-for-m365-copilot) · [Security & privacy](https://wapliss.com/security?utm_source=github&utm_medium=readme&utm_campaign=wapliss-for-m365-copilot) · [All assistants](https://wapliss.com/whatsapp-mcp?utm_source=github&utm_medium=readme&utm_campaign=wapliss-for-m365-copilot)
 
 > **Main repository:** [wapliss/wapliss](https://github.com/wapliss/wapliss): every assistant, the full tool list, plans and FAQ. Also listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.wapliss/wapliss) as `io.github.wapliss/wapliss`.
 
@@ -45,11 +45,11 @@ This repository is the official **Microsoft 365 Copilot package** of Wapliss: a 
 | --- | --- |
 | Agent | Declarative agent (schema v1.9) with instructions and 6 conversation starters |
 | Action | Plugin manifest v2.4, runtime `RemoteMCPServer`, URL `https://wapliss.com/mcp/v1` |
-| Tools | Discovered at runtime from the server (dynamic tool discovery): 7 read tools and 9 send tools |
+| Tools | Discovered at runtime from the server (dynamic tool discovery): 7 read tools and 15 tools that send or act on messages |
 | Sign-in | OAuth 2.1 with dynamic client registration (RFC 7591) and PKCE. Microsoft's Enterprise token store registers the client; each user signs in to Wapliss once |
 | Confirmation | Send tools are marked destructive, so Copilot asks before sending; bulk or unsolicited messaging is blocked by the server |
 
-## What it can do (16 tools)
+## What it can do (22 tools)
 
 | Area | Tools | What they do |
 | --- | --- | --- |
@@ -57,20 +57,22 @@ This repository is the official **Microsoft 365 Copilot package** of Wapliss: a 
 | Latest activity | `get_last_incoming_messages`, `get_last_outgoing_messages` | What you received or sent recently, across all chats |
 | Groups | `get_group` | Name, description, admins and participants |
 | Send | `send_text_message`, `send_image`, `send_document`, `send_audio`, `send_video`, `send_location`, `send_contact`, `send_poll`, `forward_messages` | Text, files by public URL or base64, locations, contact cards, polls and forwards |
+| Reply and manage | `reply_message`, `send_reaction`, `edit_message`, `delete_message`, `mark_read`, `set_typing` | Quote a message, react, edit your own text (15 minutes), delete your own message for everyone, mark as read, show typing |
 | Account | `get_account_status` | Plan, linked number, daily usage and quota |
 
 Every tool declares MCP annotations (`readOnlyHint`, `destructiveHint`,
-`idempotentHint`, `openWorldHint`). Send tools are marked destructive, so the
-assistant asks for confirmation. A successful send means the message was
-**queued** (with a `queue_id`), not yet delivered.
+`idempotentHint`, `openWorldHint`). Tools that send or delete messages are marked
+destructive, so the assistant can ask for confirmation. Results carry a `status`:
+`sent` (it left your WhatsApp), `failed`, or `queued` while WhatsApp has not
+confirmed it yet.
 
 ### Voice notes, photos and files
 
 - **Voice notes become text.** Incoming voice notes (up to 10 minutes each) are
   transcribed when they arrive, so the assistant can read what people said.
 - **Photos are described.** Incoming photos get a short description and their
-  visible text (faces are never identified). On Pro, `get_message` also returns
-  the full image, so assistants that can see images read it directly.
+  visible text (faces are never identified). `get_message` can also return
+  the full image (10 full files per week on Free, included on Pro), so assistants that can see images read it directly.
 - **Send any file.** Images, documents, audio and video can be sent from a public
   URL or as a base64 `data:` URL (up to 16 MB). Files sent this way are deleted
   from Wapliss after one hour.
@@ -81,8 +83,9 @@ assistant asks for confirmation. A successful send means the message was
 
 | When | Update |
 | --- | --- |
-| Dec 2026 | **Free plan update** (from December 5): 3 chats, the last 7 days of history and 50 assistant reads per day. Voice-note transcripts and photo descriptions stay included. |
-| Nov 2026 | **Photos for your assistant:** automatic descriptions on every plan, and the full image on Pro. Files can also be sent as base64. |
+| Dec 2026 | **More on the Free plan** (from December 27): you choose your 3 chats, with 30 days of history, 200 assistant reads per day and 10 full files per week. |
+| Dec 2026 | **Six more tools:** reply, react, edit, delete, mark as read and typing. |
+| Nov 2026 | **Photos for your assistant:** automatic descriptions on every plan, and the full image when the assistant needs it. Files can also be sent as base64. |
 | Nov 2026 | **Voice notes as text** for every linked number. |
 | Nov 2026 | **Reconnect alerts:** if WhatsApp closes your linked session, you get an email with a one-time link to scan a new QR code, no sign-in needed. |
 | Nov 2026 | **REST API and webhooks** with personal API keys, using the same send queue as MCP. |
@@ -94,13 +97,17 @@ assistant asks for confirmation. A successful send means the message was
 | --- | --- | --- |
 | Price | US$ 0, no credit card | US$ 7 per month or US$ 70 per year |
 | WhatsApp numbers | 1 | 1 included; extra numbers US$ 5 per month or US$ 50 per year each |
-| Chats the assistant can read | 3 (pinned or most recent) | All |
-| Message history | Last 7 days | Full |
-| Assistant reads per day | 50 | No daily cap (60 calls per minute) |
+| Chats the assistant can read | 3, chosen by you | All |
+| Message history | Last 30 days | Full |
+| Assistant reads per day | 200 | No daily cap (120 calls per minute) |
 | Messages sent per day | 100, to up to 3 contacts | 2,000 per number |
+| New contacts per number | — | 30 per hour, 100 per day |
 | Voice-note transcripts | 100 per day | 500 per day |
 | Photo descriptions | 5 per day | 300 per day |
-| Photo, document and voice-note files | Text only | Included, with the full image for the assistant |
+| Photo, document and voice-note files | 10 full files per week | Included, with the full image for the assistant |
+
+A new contact is a person who has never written to that number. The cap protects your
+number from WhatsApp blocks; replies, existing chats and groups are not counted.
 
 Details and upgrades: [wapliss.com/pricing](https://wapliss.com/pricing?utm_source=github&utm_medium=readme&utm_campaign=wapliss-for-m365-copilot).
 
@@ -111,7 +118,7 @@ Details and upgrades: [wapliss.com/pricing](https://wapliss.com/pricing?utm_sour
 - **Confirmation before sending.** Send tools are marked destructive, so Copilot
   asks first; bulk or unsolicited messaging is blocked by the server.
 - **Revocable at any time** from the Wapliss dashboard.
-- **Limits:** daily plan quota and 60 MCP calls per minute per user.
+- **Limits:** daily plan quota and 120 MCP calls per minute per user.
 - [Privacy policy](https://wapliss.com/privacy-policy) ·
   [Terms of service](https://wapliss.com/terms-of-service)
 
@@ -173,30 +180,36 @@ python3 scripts/validate.py --live   # OAuth metadata and MCP 401 on wapliss.com
 **Who can read my messages?** Only you, through your own Wapliss account. Content that Copilot reads is processed by Microsoft 365 Copilot under your organization's terms. See the [privacy policy](https://wapliss.com/privacy-policy).
 
 **Which server URL should I use?** `https://wapliss.com/mcp/v1` is the recommended URL for new
-MCP clients (fixed English tool definitions). `https://wapliss.com/mcp` is the same server, with the same 16
+MCP clients (fixed English tool definitions). `https://wapliss.com/mcp` is the same server, with the same 22
 tools and the same OAuth sign-in; it stays available for connectors that already use it, such as the Claude
 and ChatGPT plugins.
 
-**What does it cost?** Wapliss has a free plan (1 number, 3 chats, the last 7 days and 50 assistant reads per day). Wapliss Pro costs US$ 7 per month or US$ 70 per year; see [Plans](#plans). A Microsoft 365 Copilot license is billed by Microsoft.
+**What does it cost?** Wapliss has a free plan (1 number, 3 chats you choose, the last 30 days and 200 assistant reads per day). Wapliss Pro costs US$ 7 per month or US$ 70 per year; see [Plans](#plans). A Microsoft 365 Copilot license is billed by Microsoft.
 
 **Provisioning fails at the sign-in step.** Use Agents Toolkit 6.12.0 or later; the Teams Developer Portal does not support dynamic client registration yet.
 
 ## Wapliss plugins
 
 Wapliss works the same way in every assistant: one account, one linked phone,
-the same 16 tools, voice-note transcripts and photo descriptions.
+the same 22 tools, voice-note transcripts and photo descriptions.
 
 | Assistant | Where it works | Format | Get it | Guide |
 | --- | --- | --- | --- | --- |
-| Claude | Claude.ai, Claude Desktop, Claude Code | Custom connector / Claude plugin | [github.com/wapliss/whatsapp-for-claude](https://github.com/wapliss/whatsapp-for-claude) | [Guide](https://wapliss.com/en/claude) |
-| ChatGPT | ChatGPT web and desktop | ChatGPT plugin (Agent Plugins) / custom MCP connector | [github.com/wapliss/whatsapp-for-chatgpt](https://github.com/wapliss/whatsapp-for-chatgpt) | [Guide](https://wapliss.com/en/chatgpt) |
-| Gemini | Gemini app, Gemini CLI, Antigravity | Connected app, Gemini CLI extension, Antigravity plugin | [github.com/wapliss/whatsapp-for-gemini](https://github.com/wapliss/whatsapp-for-gemini) | [Guide](https://wapliss.com/en/gemini) |
-| DeepSeek | DeepSeek Harness (dsh) | dsh bundle | [github.com/wapliss/whatsapp-for-deepseek](https://github.com/wapliss/whatsapp-for-deepseek) | [Guide](https://wapliss.com/en/deepseek) |
-| GitHub Copilot | VS Code, Copilot CLI, Copilot app | Agent Plugins 1.0 | [github.com/wapliss/whatsapp-for-copilot](https://github.com/wapliss/whatsapp-for-copilot) | [Guide](https://wapliss.com/en/copilot) |
-| Grok | Grok Build, grok.com connectors, xAI API | Grok Build plugin / custom MCP connector | [github.com/wapliss/whatsapp-for-grok](https://github.com/wapliss/whatsapp-for-grok) | [Guide](https://wapliss.com/en/grok) |
-| Perplexity | Perplexity web, desktop and mobile, Perplexity Computer | Custom plugin / custom remote connector | [github.com/wapliss/whatsapp-for-perplexity](https://github.com/wapliss/whatsapp-for-perplexity) | [Guide](https://wapliss.com/en/perplexity) |
-| **Microsoft 365 Copilot** | Microsoft 365 Copilot (work accounts), Teams, Outlook | Declarative agent with a remote MCP action | this repository | [Guide](https://wapliss.com/en/whatsapp-mcp) |
-| Any MCP client | Clients with remote MCP (Streamable HTTP) | OAuth 2.1, or a personal API key | [wapliss.com/en/whatsapp-mcp](https://wapliss.com/en/whatsapp-mcp) | [Guide](https://wapliss.com/en/whatsapp-mcp) |
+| Claude | Claude.ai, Claude Desktop, Claude Code | Custom connector / Claude plugin | [github.com/wapliss/whatsapp-for-claude](https://github.com/wapliss/whatsapp-for-claude) | [Guide](https://wapliss.com/claude) |
+| ChatGPT | ChatGPT web and desktop | ChatGPT plugin (Agent Plugins) / custom MCP connector | [github.com/wapliss/whatsapp-for-chatgpt](https://github.com/wapliss/whatsapp-for-chatgpt) | [Guide](https://wapliss.com/chatgpt) |
+| Gemini | Gemini app, Gemini CLI, Antigravity | Connected app, Gemini CLI extension, Antigravity plugin | [github.com/wapliss/whatsapp-for-gemini](https://github.com/wapliss/whatsapp-for-gemini) | [Guide](https://wapliss.com/gemini) |
+| DeepSeek | DeepSeek Harness (dsh) | dsh bundle | [github.com/wapliss/whatsapp-for-deepseek](https://github.com/wapliss/whatsapp-for-deepseek) | [Guide](https://wapliss.com/deepseek) |
+| GitHub Copilot | VS Code, Copilot CLI, Copilot app | Agent Plugins 1.0 | [github.com/wapliss/whatsapp-for-copilot](https://github.com/wapliss/whatsapp-for-copilot) | [Guide](https://wapliss.com/copilot) |
+| Grok | Grok Build, grok.com connectors, xAI API | Grok Build plugin / custom MCP connector | [github.com/wapliss/whatsapp-for-grok](https://github.com/wapliss/whatsapp-for-grok) | [Guide](https://wapliss.com/grok) |
+| Perplexity | Perplexity web, desktop and mobile, Perplexity Computer | Custom plugin / custom remote connector | [github.com/wapliss/whatsapp-for-perplexity](https://github.com/wapliss/whatsapp-for-perplexity) | [Guide](https://wapliss.com/perplexity) |
+| **Microsoft 365 Copilot** | Microsoft 365 Copilot (work accounts), Teams, Outlook | Declarative agent with a remote MCP action | this repository | [Guide](https://wapliss.com/whatsapp-mcp) |
+| Muse | Meta Muse, Muse Code | Custom connector | [github.com/wapliss/whatsapp-for-muse](https://github.com/wapliss/whatsapp-for-muse) | [Guide](https://wapliss.com/muse) |
+| Codex | Codex CLI and editor extension | Remote MCP server | `codex mcp add wapliss --url https://wapliss.com/mcp` | [Guide](https://wapliss.com/codex) |
+| Any MCP client | Clients with remote MCP (Streamable HTTP) | OAuth 2.1, or a personal API key | [wapliss.com/whatsapp-mcp](https://wapliss.com/whatsapp-mcp) | [Guide](https://wapliss.com/whatsapp-mcp) |
+
+Instructions in Chinese: [Qwen Code](https://github.com/wapliss/whatsapp-for-qwen),
+[Kimi Code](https://github.com/wapliss/whatsapp-for-kimi), [TRAE](https://github.com/wapliss/whatsapp-for-trae),
+[CodeBuddy](https://github.com/wapliss/whatsapp-for-codebuddy) and [Cherry Studio](https://github.com/wapliss/whatsapp-for-cherry-studio).
 
 
 ## License

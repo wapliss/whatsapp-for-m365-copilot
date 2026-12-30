@@ -3,7 +3,7 @@
   "schema_version": "v2.4",
   "name_for_human": "Wapliss WhatsApp",
   "description_for_human": "Read and send your own WhatsApp messages with Wapliss.",
-  "description_for_model": "Wapliss gives access to the signed-in user's own WhatsApp account. Use it to list or find chats and groups, read chat history, read group members, get the latest received or sent messages, check the Wapliss account, and send text, image, document, audio, video, location, contact, poll or forwarded messages to one recipient the user named. Sending tools change state and cannot be recalled: confirm the recipient and content when ambiguous. Never send bulk or unsolicited messages.",
+  "description_for_model": "Wapliss gives access to the signed-in user's own WhatsApp account. Use it to list or find chats and groups, read chat history, read group members, get the latest received or sent messages, check the Wapliss account, and send text, image, document, audio, video, location, contact, poll or forwarded messages to one recipient the user named, and reply to, react to, edit or delete a message. These tools change state: confirm the recipient and content when ambiguous, and always before editing or deleting. Never send bulk or unsolicited messages.",
   "contact_email": "commerce@netdigitaltech.com",
   "namespace": "wapliss",
   "logo_url": "https://wapliss.com/icon-512.png",
