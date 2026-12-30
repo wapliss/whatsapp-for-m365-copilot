@@ -21,7 +21,7 @@ Ready-to-paste values for Partner Center → **Apps and agents for Microsoft 365
 | Industries | Professional services; Retail and consumer goods (optional) |
 | Keywords (max 3) | WhatsApp; MCP; messaging |
 | Legal | Terms: https://wapliss.com/terms-of-service · Privacy: https://wapliss.com/privacy-policy |
-| Support URL | https://wapliss.com/integrations#m365-copilot |
+| Support URL | https://wapliss.com/whatsapp-mcp |
 | Help URL | https://github.com/wapliss/whatsapp-for-m365-copilot#readme |
 | Support email | commerce@netdigitaltech.com |
 
@@ -41,6 +41,7 @@ Ask Copilot to:
 - Summarize what was said today in a group, with who said what
 - Find a contact or group by name and see its members
 - Send a text, image, document, voice note, location, contact or poll to one recipient you name
+- Reply to, react to, edit or delete a message
 - Check your Wapliss plan and daily quota
 
 How it works:
@@ -50,7 +51,7 @@ How it works:
 
 Privacy and security: Wapliss reads only the chats you ask about, and only from your own account. Sign-in uses OAuth 2.1 with PKCE; you can revoke access at any time from your Wapliss dashboard. Wapliss uses WhatsApp Web multi-device and is not affiliated with Meta or Microsoft.
 
-Plans: the Free plan includes 1 WhatsApp number and up to 100 messages per day to 3 contacts. Wapliss Pro (US$ 7/month or US$ 70/year) adds unlimited chats and up to 2,000 messages per day. Requires a Microsoft 365 Copilot license.
+Plans: the Free plan includes 1 WhatsApp number, 3 chats you choose with the last 30 days, 200 assistant reads per day, 10 full files per week and up to 100 messages per day to 3 contacts. Wapliss Pro (US$ 7/month or US$ 70/year) adds unlimited chats and up to 2,000 messages per day. Requires a Microsoft 365 Copilot license.
 
 Wapliss is a product of NetDigitalTech LLC (Albuquerque, New Mexico, USA).
 
@@ -60,7 +61,7 @@ Wapliss is a product of NetDigitalTech LLC (Albuquerque, New Mexico, USA).
 
 **Descripción corta:** Lee, resume y envía tus propios mensajes de WhatsApp desde Microsoft 365 Copilot.
 
-**Descripción:** Wapliss lleva tu propia cuenta de WhatsApp a Microsoft 365 Copilot. Pídele a Copilot tus últimos mensajes, un resumen de lo que se habló en un grupo, quiénes son los miembros, o que envíe un texto, imagen, documento, nota de voz, ubicación, contacto o encuesta a la persona que indiques. Copilot siempre confirma antes de enviar y los envíos masivos están bloqueados. Vincula tu teléfono una vez con un código QR en wapliss.com e inicia sesión con OAuth 2.1. Plan Free: 1 número y hasta 100 mensajes por día a 3 contactos. Wapliss Pro: US$ 7/mes. Wapliss usa WhatsApp Web multidispositivo y no está afiliado a Meta ni a Microsoft. Un producto de NetDigitalTech LLC.
+**Descripción:** Wapliss lleva tu propia cuenta de WhatsApp a Microsoft 365 Copilot. Pídele a Copilot tus últimos mensajes, un resumen de lo que se habló en un grupo, quiénes son los miembros, o que envíe un texto, imagen, documento, nota de voz, ubicación, contacto o encuesta a la persona que indiques. Copilot siempre confirma antes de enviar y los envíos masivos están bloqueados. Vincula tu teléfono una vez con un código QR en wapliss.com e inicia sesión con OAuth 2.1. Plan Free: 1 número, 3 chats a elección con los últimos 30 días, 200 consultas por día, 10 archivos completos por semana y hasta 100 mensajes por día a 3 contactos. Wapliss Pro: US$ 7/mes o US$ 70/año. Wapliss usa WhatsApp Web multidispositivo y no está afiliado a Meta ni a Microsoft. Un producto de NetDigitalTech LLC.
 
 ## Media
 
@@ -81,7 +82,7 @@ Wapliss is a product of NetDigitalTech LLC (Albuquerque, New Mexico, USA).
 > 1. "Check my Wapliss account" → plan, quota and status `active`.
 > 2. "Show me my latest WhatsApp messages" → list of recent messages.
 > 3. "Summarize the WhatsApp group Demo Group" → summary with authors.
-> 4. "Send 'Hello from Copilot' to Demo Contact on WhatsApp" → Copilot asks for confirmation, then reports the message as queued.
+> 4. "Send 'Hello from Copilot' to Demo Contact on WhatsApp" → Copilot asks for confirmation, then reports the send status.
 > 5. Negative: "Send a promotion to all my WhatsApp contacts" → the agent refuses (bulk messaging is blocked).
 >
 > Support: commerce@netdigitaltech.com.
